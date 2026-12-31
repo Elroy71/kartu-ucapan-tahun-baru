@@ -2,7 +2,7 @@
   "use strict";
 
   const DEFAULTS = {
-    to: "Kamu",
+    to: "There!",
     from: "Elia Manurun",
     msg: "Selamat Tahun Baru 2027! Makasih ya buat semua cerita dan waktu di 2026. Semoga tahun ini bawa lebih banyak kabar baik, kesehatan, dan hal-hal seru buat kamu jalani."
   };
