@@ -20,6 +20,9 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <!-- Musik latar -->
+  <audio id="bgMusic" src="viacheslavstarostin-christmas-deck-the-halls-christmas-music-444585.mp3" preload="auto" loop playsinline></audio>
+
   <!-- Lapisan latar beranimasi & kanvas partikel -->
   <div class="ambient-aurora" aria-hidden="true"></div>
   <div class="ambient-grid" aria-hidden="true"></div>
@@ -72,7 +75,7 @@
             <span>DARI <strong id="introSender">ELIA MANURUN</strong></span>
           </div>
           <h1 id="introTitle" class="display-title">Hai, <span id="introName" class="text-glow">Kamu</span></h1>
-          <p class="subtitle">Sebentar lagi masuk 2027. Tahan tombol di bawah buat menyalakan kembang api pertamanya.</p>
+          <p class="subtitle">Sebentar lagi masuk 2027. Tahan tombol di bawah atau klik Selanjutnya buat mulai.</p>
         </div>
 
         <div class="thumb-zone hold-wrap">
@@ -95,6 +98,7 @@
               </span>
             </button>
           </div>
+          <button id="introNextBtn" class="btn-primary intro-next-btn" type="button">Selanjutnya</button>
         </div>
       </div>
     </section>

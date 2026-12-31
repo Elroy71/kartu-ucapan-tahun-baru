@@ -22,6 +22,7 @@
   const screens = [0, 1, 2, 3, 4].map((i) => $(`screen-${i}`));
   const dots = Array.from(document.querySelectorAll(".dot"));
 
+  const bgMusic = $("bgMusic");
   const soundToggle = $("soundToggle");
   const iconSoundOn = $("iconSoundOn");
   const iconSoundOff = $("iconSoundOff");
@@ -35,6 +36,7 @@
   const ignitionStage = document.querySelector(".ignition-stage");
   const holdBtn = $("holdBtn");
   const holdProgress = $("holdProgress");
+  const introNextBtn = $("introNextBtn");
 
   const portalTimeCode = $("portalTimeCode");
   const portalCaption = $("portalCaption");
@@ -220,8 +222,18 @@
     noiseBuffer: null
   };
 
+  function startBgMusic() {
+    if (!bgMusic || audio.muted) return;
+    bgMusic.volume = 0.42;
+    bgMusic.muted = false;
+    if (bgMusic.paused) {
+      bgMusic.play().catch(() => {});
+    }
+  }
+
   function ensureAudio() {
     if (audio.muted) return null;
+    startBgMusic();
     if (!audio.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
@@ -233,6 +245,16 @@
     }
     return audio.ctx;
   }
+
+  // Try starting music on load and guarantee start on first user gesture
+  startBgMusic();
+  const unlockMusicOnce = () => {
+    startBgMusic();
+    window.removeEventListener("pointerdown", unlockMusicOnce);
+    window.removeEventListener("keydown", unlockMusicOnce);
+  };
+  window.addEventListener("pointerdown", unlockMusicOnce, { passive: true });
+  window.addEventListener("keydown", unlockMusicOnce, { passive: true });
 
   function createNoiseBuffer() {
     if (!audio.ctx) return;
@@ -388,6 +410,9 @@
     soundToggle.setAttribute("aria-label", audio.muted ? "Nyalakan suara" : "Bisukan suara");
     iconSoundOn.classList.toggle("hidden", audio.muted);
     iconSoundOff.classList.toggle("hidden", !audio.muted);
+    if (bgMusic) {
+      bgMusic.muted = audio.muted;
+    }
     if (audio.muted) {
       stopChargeSound();
     } else {
@@ -1215,6 +1240,14 @@
       finishHold();
     }
   });
+
+  if (introNextBtn) {
+    introNextBtn.addEventListener("click", () => {
+      if (currentScreen !== 0) return;
+      ensureAudio();
+      finishHold();
+    });
+  }
 
   // =========================================================
   // Screen 2: Skip portal

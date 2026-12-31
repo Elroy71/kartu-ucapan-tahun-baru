@@ -431,7 +431,12 @@ body {
 }
 
 .hold-wrap {
-  margin-bottom: 3vh;
+  margin-bottom: 2vh;
+  gap: 18px;
+}
+
+.intro-next-btn {
+  max-width: 240px;
 }
 
 .ignition-stage {
