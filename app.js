@@ -31,8 +31,6 @@
   const cardName = $("cardName");
   const cardSender = $("cardSender");
   const cardMessage = $("cardMessage");
-  const rocketSender = $("rocketSender");
-  const endSender = $("endSender");
 
   const ignitionStage = document.querySelector(".ignition-stage");
   const holdBtn = $("holdBtn");
@@ -78,8 +76,6 @@
     cardName.textContent = data.to;
     cardSender.textContent = data.from;
     cardMessage.textContent = data.msg;
-    rocketSender.textContent = data.from;
-    endSender.textContent = data.from;
     document.title = `Untuk ${data.to} · Selamat Tahun Baru 2027`;
   }
 
@@ -102,10 +98,18 @@
     if (prefersReducedMotion) return;
     ambientShowInterval = setInterval(() => {
       if (currentScreen !== 4 || document.hidden) return;
-      const x = viewW * (0.16 + Math.random() * 0.68);
-      const y = viewH * (0.16 + Math.random() * 0.34);
+      const x = viewW * (0.12 + Math.random() * 0.76);
+      const y = viewH * (0.14 + Math.random() * 0.36);
       launchShell(x, y, "random");
-    }, 2200);
+      if (Math.random() > 0.45) {
+        setTimeout(() => {
+          if (currentScreen !== 4 || document.hidden) return;
+          const x2 = viewW * (0.12 + Math.random() * 0.76);
+          const y2 = viewH * (0.14 + Math.random() * 0.36);
+          launchShell(x2, y2, "random");
+        }, 280);
+      }
+    }, 1500);
   }
 
   function goToScreen(index) {
@@ -401,10 +405,13 @@
 
   const stars = [];
   const motes = [];
+  const shootingStars = [];
   const shells = [];
   const sparks = [];
   const shockwaves = [];
   const chargeParticles = [];
+  let lastShootingStar = 0;
+  let lastSkySpark = 0;
 
   let portalParticles = [];
   let portalActive = false;
@@ -448,18 +455,34 @@
     }
 
     motes.length = 0;
-    const moteCount = prefersReducedMotion ? 0 : Math.min(26, Math.floor(viewW / 24));
+    const moteCount = prefersReducedMotion ? 0 : Math.min(38, Math.floor(viewW / 18));
     for (let i = 0; i < moteCount; i++) {
       motes.push({
         x: Math.random() * viewW,
         y: Math.random() * viewH,
-        r: 1.5 + Math.random() * 2.5,
-        vy: -0.18 - Math.random() * 0.25,
-        vx: (Math.random() - 0.5) * 0.18,
-        alpha: 0.08 + Math.random() * 0.18,
-        phase: Math.random() * Math.PI * 2
+        r: 1.4 + Math.random() * 2.8,
+        vy: -0.22 - Math.random() * 0.3,
+        vx: (Math.random() - 0.5) * 0.22,
+        alpha: 0.1 + Math.random() * 0.22,
+        phase: Math.random() * Math.PI * 2,
+        color: Math.random() > 0.38 ? "#7ef0ff" : "#ffd670"
       });
     }
+  }
+
+  function spawnShootingStar() {
+    const startX = Math.random() * viewW * 0.85;
+    const startY = Math.random() * viewH * 0.38;
+    const speed = 7 + Math.random() * 5;
+    shootingStars.push({
+      x: startX,
+      y: startY,
+      vx: speed,
+      vy: speed * (0.42 + Math.random() * 0.2),
+      len: 75 + Math.random() * 65,
+      life: 1,
+      decay: 0.018 + Math.random() * 0.012
+    });
   }
 
   function addShockwave(x, y, maxRadius, color = "rgba(166, 246, 255, 0.7)") {
@@ -678,14 +701,18 @@
   function triggerGrandFinale(playAudio = true) {
     clearFinaleTimers();
     const shots = [
-      { delay: 60, x: 0.24, y: 0.28, style: "chrysanthemum" },
-      { delay: 260, x: 0.76, y: 0.24, style: "orbital" },
-      { delay: 480, x: 0.5, y: 0.18, style: "double" },
-      { delay: 760, x: 0.18, y: 0.36, style: "palm" },
-      { delay: 980, x: 0.82, y: 0.34, style: "willow" },
-      { delay: 1260, x: 0.38, y: 0.24, style: "orbital" },
-      { delay: 1480, x: 0.64, y: 0.22, style: "chrysanthemum" },
-      { delay: 1750, x: 0.5, y: 0.26, style: "double" }
+      { delay: 40, x: 0.2, y: 0.26, style: "chrysanthemum" },
+      { delay: 200, x: 0.8, y: 0.24, style: "orbital" },
+      { delay: 380, x: 0.5, y: 0.17, style: "double" },
+      { delay: 620, x: 0.16, y: 0.34, style: "palm" },
+      { delay: 800, x: 0.84, y: 0.32, style: "willow" },
+      { delay: 1020, x: 0.35, y: 0.22, style: "orbital" },
+      { delay: 1180, x: 0.65, y: 0.2, style: "chrysanthemum" },
+      { delay: 1420, x: 0.26, y: 0.28, style: "double" },
+      { delay: 1580, x: 0.74, y: 0.26, style: "palm" },
+      { delay: 1840, x: 0.5, y: 0.22, style: "willow" },
+      { delay: 2060, x: 0.3, y: 0.32, style: "orbital" },
+      { delay: 2220, x: 0.7, y: 0.3, style: "double" }
     ];
     shots.forEach((shot) => {
       const id = setTimeout(() => {
@@ -874,20 +901,59 @@
       ctx.fill();
     }
 
-    // Floating cyan bokeh motes across the whole background
+    // Floating cyan & gold bokeh motes across the whole background
     for (let i = 0; i < motes.length; i++) {
       const m = motes[i];
       m.y += m.vy;
-      m.x += m.vx + Math.sin(now * 0.0008 + m.phase) * 0.14;
+      m.x += m.vx + Math.sin(now * 0.0008 + m.phase) * 0.18;
       if (m.y < -12) {
         m.y = viewH + 12;
         m.x = Math.random() * viewW;
       }
-      ctx.globalAlpha = m.alpha;
-      ctx.fillStyle = "#7ef0ff";
+      ctx.globalAlpha = m.alpha * (0.7 + 0.3 * Math.sin(now * 0.002 + m.phase));
+      ctx.fillStyle = m.color;
       ctx.beginPath();
       ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
       ctx.fill();
+    }
+
+    // Periodic shooting stars & subtle ambient sky bursts
+    if (!prefersReducedMotion && !document.hidden) {
+      if (now - lastShootingStar > 2600 + Math.random() * 1400) {
+        spawnShootingStar();
+        lastShootingStar = now;
+      }
+      if (currentScreen !== 1 && currentScreen !== 4 && now - lastSkySpark > 3600) {
+        lastSkySpark = now;
+        const bx = viewW * (0.14 + Math.random() * 0.72);
+        const by = viewH * (0.12 + Math.random() * 0.24);
+        detonateFirework(bx, by, Math.random() > 0.5 ? "willow" : "orbital");
+      }
+    }
+
+    for (let i = shootingStars.length - 1; i >= 0; i--) {
+      const st = shootingStars[i];
+      st.x += st.vx;
+      st.y += st.vy;
+      st.life -= st.decay;
+      if (st.life <= 0) {
+        shootingStars.splice(i, 1);
+        continue;
+      }
+      const norm = Math.hypot(st.vx, st.vy);
+      const tx = st.x - (st.vx / norm) * st.len;
+      const ty = st.y - (st.vy / norm) * st.len;
+      const grad = ctx.createLinearGradient(st.x, st.y, tx, ty);
+      grad.addColorStop(0, `rgba(255, 248, 220, ${st.life * 0.9})`);
+      grad.addColorStop(0.35, `rgba(109, 240, 255, ${st.life * 0.45})`);
+      grad.addColorStop(1, "rgba(109, 240, 255, 0)");
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1.8;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(st.x, st.y);
+      ctx.lineTo(tx, ty);
+      ctx.stroke();
     }
     ctx.globalAlpha = 1;
 

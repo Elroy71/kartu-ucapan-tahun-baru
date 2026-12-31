@@ -474,11 +474,34 @@
     showToast("Daftar harapan dibersihkan");
   });
 
+  let lastWishCount = loadWishes().length;
+
+  function syncWishesIfChanged(notify = false) {
+    const wishes = loadWishes();
+    if (wishes.length !== lastWishCount) {
+      const gained = wishes.length > lastWishCount;
+      lastWishCount = wishes.length;
+      renderWishesDashboard();
+      if (notify && gained) {
+        showToast("Ada harapan 2027 baru masuk!");
+      }
+    }
+  }
+
   window.addEventListener("storage", (e) => {
     if (e.key === WISH_STORAGE_KEY) {
-      renderWishesDashboard();
+      syncWishesIfChanged(true);
     }
   });
+
+  window.addEventListener("focus", () => syncWishesIfChanged(false));
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) syncWishesIfChanged(false);
+  });
+
+  setInterval(() => {
+    if (!document.hidden) syncWishesIfChanged(true);
+  }, 2000);
 
   initGeneratorView();
 })();
