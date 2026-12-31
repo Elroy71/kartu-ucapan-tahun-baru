@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="id" class="studio-body">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#030712" />
+  <title>Ruang Pemilik · Pembuat Kartu &amp; Dashboard 2027</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="studio.css" />
+</head>
+<body class="studio-body">
+  <div class="ambient-aurora" aria-hidden="true"></div>
+  <div class="ambient-grid" aria-hidden="true"></div>
+
+  <main class="studio-shell">
+    <section id="generator-view" aria-label="Pembuat Kartu Tahun Baru 2027">
+      <div class="gen-topbar">
+        <a href="index.html" class="chip-btn studio-home-link">← Lihat Kartu Utama</a>
+      </div>
+
+      <header class="gen-header">
+        <svg class="gen-star" viewBox="0 0 48 48" fill="currentColor" aria-hidden="true">
+          <path d="M24 2 L26.6 19.6 L44 24 L26.6 28.4 L24 46 L21.4 28.4 L4 24 L21.4 19.6 Z" />
+        </svg>
+        <p class="eyebrow">Mode Pemilik · Tahun Baru 2027</p>
+        <h1 class="gen-title">Dashboard &amp; Pembuat Kartu</h1>
+        <p class="gen-subtitle">Buat link kartu untuk dibagikan lewat WhatsApp dan pantau harapan 2027 yang masuk.</p>
+      </header>
+
+      <form class="gen-panel" id="generator-form" novalidate>
+        <div class="form-group">
+          <div class="form-label-row">
+            <label class="form-label" for="input-sender">Nama Pengirim</label>
+          </div>
+          <input type="text" id="input-sender" class="form-input" placeholder="Elia Manurun" autocomplete="name" maxlength="60" />
+        </div>
+
+        <div class="form-group">
+          <div class="form-label-row">
+            <label class="form-label" for="input-names">Daftar Nama Penerima</label>
+            <button type="button" class="form-mini-action" id="btn-fill-sample">Isi contoh</button>
+          </div>
+          <textarea id="input-names" class="form-textarea" placeholder="Satu nama per baris, misalnya:&#10;Budi Santoso&#10;Ko Hendra&#10;Ci Mei Ling"></textarea>
+          <div class="form-hint">
+            <span>Menambah nama baru tidak menghapus daftar sebelumnya</span>
+            <span class="count-badge" id="name-count-badge">0 nama</span>
+          </div>
+        </div>
+
+        <details class="wa-template-details">
+          <summary>Ubah kata-kata kartu &amp; templat WhatsApp</summary>
+          <div class="wa-template-body">
+            <div class="form-group">
+              <div class="form-label-row">
+                <label class="form-label" for="input-card-msg">Kata-Kata di Dalam Kartu</label>
+                <button type="button" class="form-mini-action" id="btn-reset-card-msg">Kembalikan bawaan</button>
+              </div>
+              <textarea id="input-card-msg" class="form-textarea" style="min-height: 98px; font-size: 14px;" maxlength="260"></textarea>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+              <div class="form-label-row">
+                <label class="form-label" for="input-wa-template">Templat Pesan WhatsApp</label>
+              </div>
+              <textarea id="input-wa-template" class="form-textarea" style="min-height: 118px; font-size: 14px;"></textarea>
+              <div class="form-hint">
+                <span>Variabel: <code>{nama}</code>, <code>{pengirim}</code>, <code>{link}</code></span>
+                <button type="button" class="form-mini-action" id="btn-reset-template">Kembalikan bawaan</button>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <p class="gen-error hidden" id="gen-error" role="alert"></p>
+        <button type="submit" class="btn-primary studio-submit-btn" id="btn-generate">Buat Daftar Link Kartu</button>
+      </form>
+
+      <div id="local-file-tip" class="local-tip hidden">
+        Saat ini halaman dibuka dari file lokal. Link bisa diuji langsung di tab ini, namun penerima baru bisa membukanya setelah folder di-deploy ke Netlify Drop atau Vercel.
+      </div>
+
+      <section id="generated-results" class="hidden" aria-live="polite">
+        <div class="results-summary">
+          <div class="results-summary-top">
+            <div class="results-count" id="results-count">0 Kartu Siap</div>
+            <div class="results-sent-pill" id="results-sent-pill">0 / 0 dibuka di WA</div>
+          </div>
+          <div class="results-progress-track">
+            <div class="results-progress-fill" id="results-progress-fill"></div>
+          </div>
+          <div class="results-bulk-actions">
+            <button type="button" class="chip-btn" id="btn-copy-all">Salin Semua Link</button>
+            <button type="button" class="chip-btn" id="btn-reset-sent">Reset Status</button>
+            <button type="button" class="chip-btn danger-chip" id="btn-clear-all">Hapus Daftar</button>
+          </div>
+        </div>
+
+        <div class="recipient-list" id="recipient-list"></div>
+      </section>
+
+      <!-- Dashboard Harapan 2027 yang masuk -->
+      <section id="wishes-dashboard" class="wishes-section" aria-labelledby="wishesTitle">
+        <div class="results-summary">
+          <div class="results-summary-top">
+            <div>
+              <h2 id="wishesTitle" class="results-count">Harapan 2027 Masuk</h2>
+              <p class="wishes-sub">Tersimpan otomatis saat roket diluncurkan di browser ini. Saat online di Netlify, kiriman dari HP teman juga masuk ke <strong>Netlify Dashboard → Forms (harapan-2027)</strong>.</p>
+            </div>
+            <span class="results-sent-pill" id="wishes-count-pill">0 harapan</span>
+          </div>
+          <div class="results-bulk-actions">
+            <button type="button" class="chip-btn" id="btn-refresh-wishes">Segarkan</button>
+            <button type="button" class="chip-btn danger-chip" id="btn-clear-wishes">Bersihkan</button>
+          </div>
+        </div>
+
+        <div id="wishes-empty" class="wishes-empty">
+          Belum ada harapan 2027 yang masuk di browser ini.
+        </div>
+        <div id="wishes-list" class="recipient-list"></div>
+      </section>
+
+      <footer class="app-footer">Kartu Tahun Baru 2027 · Elia Manurun</footer>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="studio.js"></script>
+</body>
+</html>

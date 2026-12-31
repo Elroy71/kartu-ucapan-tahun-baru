@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+  <meta name="theme-color" content="#030712" />
+
+  <title>Selamat Tahun Baru 2027</title>
+  <meta name="description" content="Kartu Tahun Baru 2027 pribadi dari Elia Manurun." />
+
+  <!-- Open Graph untuk preview WhatsApp -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Ada kartu Tahun Baru 2027 untukmu" />
+  <meta property="og:description" content="Buka sebentar, nyalakan langit malam 2027, dan kirimkan satu harapanmu." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Lapisan latar beranimasi & kanvas partikel -->
+  <div class="ambient-aurora" aria-hidden="true"></div>
+  <div class="ambient-grid" aria-hidden="true"></div>
+  <div class="ambient-halo" aria-hidden="true"></div>
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+  <!-- Form tersembunyi untuk Netlify Forms (menerima harapan 2027 secara otomatis saat deploy di Netlify) -->
+  <form name="harapan-2027" data-netlify="true" netlify-honeypot="bot-field" hidden>
+    <input type="text" name="penerima" />
+    <input type="text" name="pengirim" />
+    <input type="text" name="harapan" />
+    <input type="text" name="waktu" />
+    <input type="text" name="bot-field" />
+  </form>
+
+  <!-- Bilah atas: edisi pribadi & kontrol suara -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="progress-dots" aria-label="Tahap pengalaman">
+        <span class="dot active" data-step="0"></span>
+        <span class="dot" data-step="1"></span>
+        <span class="dot" data-step="2"></span>
+        <span class="dot" data-step="3"></span>
+        <span class="dot" data-step="4"></span>
+      </div>
+      <span class="edition-tag">31.12.26 → 01.01.27</span>
+    </div>
+
+    <button id="soundToggle" class="icon-btn" type="button" aria-label="Bisukan suara" aria-pressed="false">
+      <svg id="iconSoundOn" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11 5L6 9H3v6h3l5 4V5z" />
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+      </svg>
+      <svg id="iconSoundOff" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11 5L6 9H3v6h3l5 4V5z" />
+        <line x1="22" y1="9" x2="16" y2="15" />
+        <line x1="16" y1="9" x2="22" y2="15" />
+      </svg>
+    </button>
+  </header>
+
+  <main class="stage">
+    <!-- 1. PEMBUKA -->
+    <section id="screen-0" class="screen active" aria-labelledby="introTitle">
+      <div class="screen-inner screen-intro">
+        <div class="copy-block intro-header">
+          <div class="seal-pill">
+            <span class="seal-dot"></span>
+            <span>DARI <strong id="introSender">ELIA MANURUN</strong></span>
+          </div>
+          <h1 id="introTitle" class="display-title">Hai, <span id="introName" class="text-glow">Kamu</span></h1>
+          <p class="subtitle">Sebentar lagi masuk 2027. Tahan tombol di bawah buat menyalakan kembang api pertamanya.</p>
+        </div>
+
+        <div class="thumb-zone hold-wrap">
+          <div class="ignition-stage">
+            <div class="orbit-ring orbit-outer" aria-hidden="true"></div>
+            <div class="orbit-ring orbit-inner" aria-hidden="true"></div>
+            <button id="holdBtn" class="hold-btn" type="button" aria-label="Tahan tombol untuk menyalakan pergantian tahun">
+              <svg class="hold-ring" viewBox="0 0 164 164" aria-hidden="true">
+                <circle class="ring-ticks" cx="82" cy="82" r="76" />
+                <circle class="ring-track" cx="82" cy="82" r="68" />
+                <circle id="holdProgress" class="ring-fill" cx="82" cy="82" r="68" />
+              </svg>
+              <span class="hold-core">
+                <svg class="core-crest" viewBox="0 0 28 28" width="22" height="22" fill="none" aria-hidden="true">
+                  <path d="M14 2v24M2 14h24M5.5 5.5l17 17M22.5 5.5l-17 17" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity="0.6" />
+                  <circle cx="14" cy="14" r="3.2" fill="currentColor" />
+                </svg>
+                <span class="hold-label">Tahan</span>
+                <span class="hold-sub">nyalakan 2027</span>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. PORTAL WAKTU -->
+    <section id="screen-1" class="screen" aria-label="Transisi dari 2026 ke 2027">
+      <div class="screen-inner screen-portal">
+        <div class="portal-hud">
+          <span id="portalTimeCode" class="portal-timecode">31.12.2026 · 23:59</span>
+          <p id="portalCaption" class="portal-caption">Menutup 2026</p>
+        </div>
+        <div class="thumb-zone portal-actions">
+          <button id="skipPortalBtn" class="btn-ghost" type="button">Lewati</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. KARTU UCAPAN BARU (Horizon Pass / Monolith) -->
+    <section id="screen-2" class="screen" aria-labelledby="cardGreeting">
+      <div class="screen-inner screen-card">
+        <div class="holo-stage">
+          <article id="holoCard" class="horizon-pass" tabindex="0">
+            <div class="holo-sheen" aria-hidden="true"></div>
+            <div class="pass-watermark" aria-hidden="true">2027</div>
+
+            <div class="pass-top-band">
+              <div class="pass-band-left">
+                <span class="pass-dot"></span>
+                <span class="pass-tag">SELAMAT TAHUN BARU</span>
+              </div>
+              <span class="pass-code">01 · 01 · 27</span>
+            </div>
+
+            <div class="pass-body">
+              <h2 id="cardGreeting" class="pass-to">Untuk <span id="cardName">Kamu</span>,</h2>
+              <p id="cardMessage" class="pass-msg">
+                Selamat Tahun Baru 2027! Makasih ya buat semua cerita dan waktu di 2026. Semoga tahun ini bawa lebih banyak kabar baik, kesehatan, dan hal-hal seru buat kamu jalani.
+              </p>
+            </div>
+
+            <div class="pass-perforation" aria-hidden="true">
+              <span class="notch notch-l"></span>
+              <span class="perf-line"></span>
+              <span class="notch notch-r"></span>
+            </div>
+
+            <div class="pass-stub">
+              <div class="stub-col">
+                <span class="stub-label">PENGIRIM</span>
+                <strong id="cardSender" class="stub-val">Elia Manurun</strong>
+              </div>
+              <div class="stub-col stub-right">
+                <span class="stub-label">EDISI</span>
+                <strong class="stub-val">2027</strong>
+              </div>
+            </div>
+          </article>
+          <p class="hint-text">Geser kartu dengan jari</p>
+        </div>
+
+        <div class="thumb-zone">
+          <button id="toRocketBtn" class="btn-primary" type="button">Tulis harapanmu di 2027</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ROKET HARAPAN 2027 -->
+    <section id="screen-3" class="screen" aria-labelledby="rocketTitle">
+      <div class="screen-inner screen-rocket">
+        <div class="copy-block">
+          <p class="eyebrow">Harapan 2027</p>
+          <h2 id="rocketTitle" class="section-title">Apa harapanmu di 2027 nanti?</h2>
+          <p class="subtitle">Tulis satu hal yang ingin kamu capai. Saat roket meluncur, harapanmu ikut terkirim ke <span id="rocketSender">Elia Manurun</span>.</p>
+        </div>
+
+        <div class="wish-box">
+          <label for="wishInput" class="sr-only">Harapanmu di tahun 2027</label>
+          <input
+            id="wishInput"
+            class="wish-input"
+            type="text"
+            maxlength="100"
+            autocomplete="off"
+            placeholder="Misalnya: kerjaan lancar, sehat sekeluarga, atau..."
+          />
+          <p id="wishFeedback" class="wish-floating" aria-live="polite"></p>
+        </div>
+
+        <div class="rocket-launch-zone" id="launchZone">
+          <div id="launchTrack" class="launch-track" aria-hidden="true">
+            <span class="track-top-mark">LANGIT 2027</span>
+            <span class="track-line"></span>
+          </div>
+          <div id="rocketHandle" class="rocket-handle" role="button" tabindex="0" aria-label="Geser ke atas untuk meluncurkan harapanmu">
+            <svg viewBox="0 0 40 58" width="34" height="50" fill="none" aria-hidden="true">
+              <path d="M20 3C13.5 12 10.5 22 10.5 33h19c0-11-3-21-9.5-30z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="rgba(56, 232, 255, 0.14)" />
+              <circle cx="20" cy="21" r="3.4" fill="currentColor" />
+              <path d="M10.5 30l-5.5 9h6.5M29.5 30l5.5 9h-6.5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+              <path class="rocket-flame" d="M15.5 37c0 7 4.5 16 4.5 16s4.5-9 4.5-16" stroke="#ffd166" stroke-width="2.2" stroke-linecap="round" />
+            </svg>
+          </div>
+          <p id="rocketHint" class="hint-text">Geser roket ke atas</p>
+        </div>
+
+        <div class="thumb-zone">
+          <button id="launchFallbackBtn" class="btn-ghost" type="button">Atau ketuk di sini untuk luncurkan</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. PENUTUP (tanpa balasan & tanpa buat kartu orang lain) -->
+    <section id="screen-4" class="screen" aria-labelledby="endTitle">
+      <div class="screen-inner screen-end">
+        <div class="copy-block end-top">
+          <p class="eyebrow">Selamat Tahun Baru</p>
+          <h2 id="endTitle" class="display-title end-year">2027</h2>
+          <div id="endWishCard" class="end-wish-card hidden">
+            <span class="end-wish-label">Harapanmu sudah meluncur</span>
+            <p id="endWishEcho" class="end-wish"></p>
+            <p class="end-wish-note">Sudah dicatat untuk <span id="endSender">Elia Manurun</span>.</p>
+          </div>
+          <p class="subtitle end-tap-hint">Ketuk di mana saja pada langit untuk menyalakan kembang api.</p>
+        </div>
+
+        <div class="thumb-zone end-actions">
+          <button id="finaleBtn" class="btn-primary" type="button">Nyalakan kembang api lagi</button>
+          <button id="replayBtn" class="btn-ghost" type="button">Putar ulang</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
