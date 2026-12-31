@@ -36,11 +36,9 @@
   const ignitionStage = document.querySelector(".ignition-stage");
   const holdBtn = $("holdBtn");
   const holdProgress = $("holdProgress");
-  const introNextBtn = $("introNextBtn");
 
   const portalTimeCode = $("portalTimeCode");
   const portalCaption = $("portalCaption");
-  const skipPortalBtn = $("skipPortalBtn");
 
   const holoCard = $("holoCard");
   const toRocketBtn = $("toRocketBtn");
@@ -1239,22 +1237,6 @@
       ensureAudio();
       finishHold();
     }
-  });
-
-  if (introNextBtn) {
-    introNextBtn.addEventListener("click", () => {
-      if (currentScreen !== 0) return;
-      ensureAudio();
-      finishHold();
-    });
-  }
-
-  // =========================================================
-  // Screen 2: Skip portal
-  // =========================================================
-  skipPortalBtn.addEventListener("click", () => {
-    stopPortal();
-    goToScreen(2);
   });
 
   // =========================================================
