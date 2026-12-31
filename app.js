@@ -23,6 +23,7 @@
   const dots = Array.from(document.querySelectorAll(".dot"));
 
   const bgMusic = $("bgMusic");
+  const sfxHappyNewYear = $("sfxHappyNewYear");
   const soundToggle = $("soundToggle");
   const iconSoundOn = $("iconSoundOn");
   const iconSoundOff = $("iconSoundOff");
@@ -229,6 +230,22 @@
     }
   }
 
+  function playHappyNewYear() {
+    if (!sfxHappyNewYear || audio.muted) return;
+    try {
+      sfxHappyNewYear.muted = false;
+      sfxHappyNewYear.volume = 0.92;
+      sfxHappyNewYear.currentTime = 0;
+      if (bgMusic && !bgMusic.paused) {
+        bgMusic.volume = 0.18;
+        sfxHappyNewYear.onended = () => {
+          if (bgMusic && !audio.muted) bgMusic.volume = 0.42;
+        };
+      }
+      sfxHappyNewYear.play().catch(() => {});
+    } catch (_) {}
+  }
+
   function ensureAudio() {
     if (audio.muted) return null;
     startBgMusic();
@@ -410,6 +427,9 @@
     iconSoundOff.classList.toggle("hidden", !audio.muted);
     if (bgMusic) {
       bgMusic.muted = audio.muted;
+    }
+    if (sfxHappyNewYear) {
+      sfxHappyNewYear.muted = audio.muted;
     }
     if (audio.muted) {
       stopChargeSound();
@@ -1166,6 +1186,7 @@
     const cy = rect.top + rect.height / 2;
     addShockwave(cx, cy, 240, "rgba(109, 240, 255, 0.8)");
     playWhoosh();
+    playHappyNewYear();
     launchShell(viewW * 0.5, viewH * 0.24, "double", cx);
 
     setTimeout(() => {
