@@ -1195,6 +1195,7 @@
     if (currentScreen !== 0 || holding) return;
     e.preventDefault();
     ensureAudio();
+    requestGyroPermission();
     holding = true;
     holdStart = performance.now();
     lastFilamentTime = holdStart;
@@ -1240,9 +1241,70 @@
   });
 
   // =========================================================
-  // Screen 3: Horizon Pass Card Tilt
+  // Screen 3: Horizon Pass Card Tilt (Touch + Gyroscope)
   // =========================================================
   let tilting = false;
+  let gyroEnabled = false;
+  let gyroBound = false;
+  let smoothRx = 0;
+  let smoothRy = 0;
+  let baseBeta = null;
+
+  function onDeviceOrientation(e) {
+    if (prefersReducedMotion || tilting || currentScreen !== 2) return;
+    if (e.gamma === null || e.beta === null) return;
+
+    if (baseBeta === null) {
+      baseBeta = e.beta;
+    }
+
+    const maxTilt = 14;
+    const rawRy = Math.max(-maxTilt, Math.min(maxTilt, (e.gamma / 30) * maxTilt));
+    const deltaBeta = e.beta - baseBeta;
+    const rawRx = Math.max(-maxTilt, Math.min(maxTilt, -(deltaBeta / 28) * maxTilt));
+
+    smoothRx += (rawRx - smoothRx) * 0.16;
+    smoothRy += (rawRy - smoothRy) * 0.16;
+
+    const gx = 50 + (smoothRy / maxTilt) * 38;
+    const gy = 38 - (smoothRx / maxTilt) * 36;
+
+    holoCard.style.setProperty("--rx", `${smoothRx.toFixed(2)}deg`);
+    holoCard.style.setProperty("--ry", `${smoothRy.toFixed(2)}deg`);
+    holoCard.style.setProperty("--gx", `${gx.toFixed(1)}%`);
+    holoCard.style.setProperty("--gy", `${gy.toFixed(1)}%`);
+  }
+
+  function bindGyroListener() {
+    if (gyroBound) return;
+    gyroBound = true;
+    gyroEnabled = true;
+    window.addEventListener("deviceorientation", onDeviceOrientation, true);
+  }
+
+  function requestGyroPermission() {
+    if (gyroEnabled || typeof DeviceOrientationEvent === "undefined") return;
+    if (typeof DeviceOrientationEvent.requestPermission === "function") {
+      DeviceOrientationEvent.requestPermission()
+        .then((state) => {
+          if (state === "granted") {
+            baseBeta = null;
+            bindGyroListener();
+          }
+        })
+        .catch(() => {});
+    } else {
+      bindGyroListener();
+    }
+  }
+
+  // Auto-bind on Android/desktop browsers that don't require permission
+  if (
+    typeof DeviceOrientationEvent !== "undefined" &&
+    typeof DeviceOrientationEvent.requestPermission !== "function"
+  ) {
+    bindGyroListener();
+  }
 
   function updateCardTilt(clientX, clientY) {
     const rect = holoCard.getBoundingClientRect();
@@ -1267,6 +1329,7 @@
   }
 
   holoCard.addEventListener("pointerdown", (e) => {
+    requestGyroPermission();
     tilting = true;
     holoCard.classList.add("tilting");
     holoCard.setPointerCapture(e.pointerId);
